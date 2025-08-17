@@ -1,0 +1,267 @@
+import React, { useState } from ‘react’;
+
+const DandelionGame = () => {
+const [grid, setGrid] = useState(Array(6).fill().map(() => Array(6).fill(’’)));
+const [turn, setTurn] = useState(1);
+const [phase, setPhase] = useState(‘place’); // ‘place’ or ‘wind’
+const [gameOver, setGameOver] = useState(false);
+const [winner, setWinner] = useState(’’);
+const [lastDandelion, setLastDandelion] = useState(null); // Track the most recently placed dandelion
+const [usedDirections, setUsedDirections] = useState(new Set()); // Track used wind directions
+
+const directions = {
+‘N’: [-1, 0],
+‘NE’: [-1, 1],
+‘E’: [0, 1],
+‘SE’: [1, 1],
+‘S’: [1, 0],
+‘SW’: [1, -1],
+‘W’: [0, -1],
+‘NW’: [-1, -1]
+};
+
+const placeDelionDan = (row, col) => {
+if (phase !== ‘place’ || grid[row][col] !== ‘’ || gameOver) return;
+
+```
+const newGrid = [...grid];
+newGrid[row][col] = 'dandelion';
+setGrid(newGrid);
+setLastDandelion({row, col}); // Remember this dandelion's position
+setPhase('wind');
+```
+
+};
+
+const blowWind = (direction) => {
+if (phase !== ‘wind’ || gameOver || !lastDandelion || usedDirections.has(direction)) return;
+
+```
+const [dr, dc] = directions[direction];
+const newGrid = grid.map(row => [...row]);
+
+// Mark this direction as used
+const newUsedDirections = new Set(usedDirections);
+newUsedDirections.add(direction);
+setUsedDirections(newUsedDirections);
+
+// Start from the most recently placed dandelion
+let r = lastDandelion.row;
+let c = lastDandelion.col;
+
+// Spread seeds in the wind direction
+let nr = r + dr;
+let nc = c + dc;
+
+while (nr >= 0 && nr < 6 && nc >= 0 && nc < 6) {
+  if (newGrid[nr][nc] === '') {
+    newGrid[nr][nc] = 'blue';
+  } else if (newGrid[nr][nc] === 'dandelion') {
+    // This dandelion gets activated - continue spreading from here too
+    // But we continue the same direction from this point
+  }
+  nr += dr;
+  nc += dc;
+}
+
+setGrid(newGrid);
+
+if (turn === 7) {
+  // Game over - check winner
+  const hasEmptySquare = newGrid.some(row => row.some(cell => cell === ''));
+  setWinner(hasEmptySquare ? 'Wind Player' : 'Dandelion Player');
+  setGameOver(true);
+} else {
+  setTurn(turn + 1);
+  setPhase('place');
+}
+```
+
+};
+
+const resetGame = () => {
+setGrid(Array(6).fill().map(() => Array(6).fill(’’)));
+setTurn(1);
+setPhase(‘place’);
+setGameOver(false);
+setWinner(’’);
+setLastDandelion(null);
+setUsedDirections(new Set());
+};
+
+const getSquareContent = (cell) => {
+if (cell === ‘dandelion’) return ‘🌻’;
+return ‘’;
+};
+
+const getSquareClass = (cell) => {
+if (cell === ‘dandelion’) return ‘bg-yellow-300’;
+if (cell === ‘blue’) return ‘bg-blue-300’;
+return ‘bg-gray-100 hover:bg-gray-200’;
+};
+
+return (
+<div className="flex flex-col items-center p-6 bg-green-50 min-h-screen">
+<h1 className="text-3xl font-bold text-green-800 mb-6">Dandelion Spreading Game</h1>
+
+```
+  {/* Game Status */}
+  <div className="mb-6 text-center">
+    <div className="text-xl font-semibold text-gray-700">
+      Turn {turn} of 7
+    </div>
+    <div className="text-lg text-gray-600">
+      {gameOver ? (
+        <div className="text-2xl font-bold text-green-600">
+          Game Over! {winner} Wins!
+        </div>
+      ) : phase === 'place' ? (
+        'Dandelion Player: Click a square to place a dandelion'
+      ) : (
+        'Wind Player: Click a compass direction to blow the wind'
+      )}
+    </div>
+  </div>
+
+  {/* Compass Rose */}
+  <div className="mb-6">
+    <div className="relative w-48 h-48">
+      {/* Compass circle */}
+      <div className="absolute inset-0 border-4 border-amber-500 rounded-full bg-amber-100"></div>
+      
+      {/* Direction buttons */}
+      <button
+        onClick={() => blowWind('N')}
+        disabled={phase !== 'wind' || gameOver || usedDirections.has('N')}
+        className={`absolute top-2 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full font-bold text-sm ${
+          usedDirections.has('N') 
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+            : 'bg-amber-300 hover:bg-amber-400'
+        } disabled:opacity-50`}
+      >
+        N
+      </button>
+      <button
+        onClick={() => blowWind('NE')}
+        disabled={phase !== 'wind' || gameOver || usedDirections.has('NE')}
+        className={`absolute top-4 right-4 w-8 h-8 rounded-full font-bold text-xs ${
+          usedDirections.has('NE') 
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+            : 'bg-amber-300 hover:bg-amber-400'
+        } disabled:opacity-50`}
+      >
+        NE
+      </button>
+      <button
+        onClick={() => blowWind('E')}
+        disabled={phase !== 'wind' || gameOver || usedDirections.has('E')}
+        className={`absolute top-1/2 right-2 transform -translate-y-1/2 w-8 h-8 rounded-full font-bold text-sm ${
+          usedDirections.has('E') 
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+            : 'bg-amber-300 hover:bg-amber-400'
+        } disabled:opacity-50`}
+      >
+        E
+      </button>
+      <button
+        onClick={() => blowWind('SE')}
+        disabled={phase !== 'wind' || gameOver || usedDirections.has('SE')}
+        className={`absolute bottom-4 right-4 w-8 h-8 rounded-full font-bold text-xs ${
+          usedDirections.has('SE') 
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+            : 'bg-amber-300 hover:bg-amber-400'
+        } disabled:opacity-50`}
+      >
+        SE
+      </button>
+      <button
+        onClick={() => blowWind('S')}
+        disabled={phase !== 'wind' || gameOver || usedDirections.has('S')}
+        className={`absolute bottom-2 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full font-bold text-sm ${
+          usedDirections.has('S') 
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+            : 'bg-amber-300 hover:bg-amber-400'
+        } disabled:opacity-50`}
+      >
+        S
+      </button>
+      <button
+        onClick={() => blowWind('SW')}
+        disabled={phase !== 'wind' || gameOver || usedDirections.has('SW')}
+        className={`absolute bottom-4 left-4 w-8 h-8 rounded-full font-bold text-xs ${
+          usedDirections.has('SW') 
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+            : 'bg-amber-300 hover:bg-amber-400'
+        } disabled:opacity-50`}
+      >
+        SW
+      </button>
+      <button
+        onClick={() => blowWind('W')}
+        disabled={phase !== 'wind' || gameOver || usedDirections.has('W')}
+        className={`absolute top-1/2 left-2 transform -translate-y-1/2 w-8 h-8 rounded-full font-bold text-sm ${
+          usedDirections.has('W') 
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+            : 'bg-amber-300 hover:bg-amber-400'
+        } disabled:opacity-50`}
+      >
+        W
+      </button>
+      <button
+        onClick={() => blowWind('NW')}
+        disabled={phase !== 'wind' || gameOver || usedDirections.has('NW')}
+        className={`absolute top-4 left-4 w-8 h-8 rounded-full font-bold text-xs ${
+          usedDirections.has('NW') 
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+            : 'bg-amber-300 hover:bg-amber-400'
+        } disabled:opacity-50`}
+      >
+        NW
+      </button>
+    </div>
+  </div>
+
+  {/* Game Grid */}
+  <div className="grid grid-cols-6 gap-1 mb-6 p-4 bg-white rounded-lg shadow-lg">
+    {grid.map((row, r) =>
+      row.map((cell, c) => (
+        <button
+          key={`${r}-${c}`}
+          onClick={() => placeDelionDan(r, c)}
+          disabled={phase !== 'place' || cell !== '' || gameOver}
+          className={`w-12 h-12 border-2 border-gray-300 text-lg font-bold transition-colors duration-200 ${getSquareClass(cell)} ${
+            phase === 'place' && cell === '' && !gameOver ? 'cursor-pointer' : 'cursor-default'
+          }`}
+        >
+          {getSquareContent(cell)}
+        </button>
+      ))
+    )}
+  </div>
+
+  {/* Game Rules */}
+  <div className="max-w-2xl text-center text-gray-600 mb-4">
+    <p className="mb-2">
+      <strong>How to Play:</strong> Dandelion Player places dandelions (🌻) on empty squares. 
+      Wind Player then chooses a direction to blow the wind, spreading blue seeds from all dandelions.
+    </p>
+    <p>
+      <strong>Win Conditions:</strong> After 7 turns, if all squares are covered, Dandelion Player wins. 
+      If any square remains empty, Wind Player wins.
+    </p>
+  </div>
+
+  {/* Reset Button */}
+  <button
+    onClick={resetGame}
+    className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+  >
+    New Game
+  </button>
+</div>
+```
+
+);
+};
+
+export default DandelionGame;
